@@ -1449,23 +1449,33 @@ export class SecureAPIClient {
   }
 
   // ============= DASHBOARD API =============
-  /**
-   * Get dashboard summary with optional simulation header
-   */
-  async getDashboardSummary(propertyId: string, options?: { simulatedTenant?: string, timestamp?: number }) {
+  async getDashboardProperties(): Promise<Array<{
+    property_id: string;
+    name: string;
+    timezone: string;
+  }>> {
+    return this.request<Array<{
+      property_id: string;
+      name: string;
+      timezone: string;
+    }>>('/api/v1/dashboard/properties');
+  }
+
+  async getDashboardSummary(propertyId: string): Promise<{
+    property_id: string;
+    total_revenue: string | null;
+    currency: string | null;
+    reservations_count: number;
+    totals_by_currency: Array<{ currency: string; total: string; count: number }>;
+  }> {
     const queryParams = new URLSearchParams({ property_id: propertyId });
-    if (options?.timestamp) {
-      queryParams.append('_t', options.timestamp.toString());
-    }
-
-    const requestOptions: RequestInit = {};
-    if (options?.simulatedTenant) {
-      requestOptions.headers = {
-        'X-Simulated-Tenant': options.simulatedTenant
-      };
-    }
-
-    return this.request<any>(`/api/v1/dashboard/summary?${queryParams}`, requestOptions);
+    return this.request<{
+      property_id: string;
+      total_revenue: string | null;
+      currency: string | null;
+      reservations_count: number;
+      totals_by_currency: Array<{ currency: string; total: string; count: number }>;
+    }>(`/api/v1/dashboard/summary?${queryParams}`);
   }
 
   async uploadCompanyLogo(logo_url: string) {
